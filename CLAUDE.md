@@ -474,8 +474,10 @@ depend on each other:
   `netzsim.bat`/`netzsim.ico`, and no `pyproject.toml` = not a checkout).
   Shipped data files are overwritten by an update → customise via `.env`.
 - **Payload hygiene** (`build.ps1`): pictures under `data\` stay out (they
-  are reference material, not dataset — the tracked control-room photo is
-  not ours to redistribute); `collect_ui_licenses.py` copies the licence
+  are reference material, not dataset; a third-party control-room photo
+  that used to be tracked there was removed from the repo on 2026-11-30,
+  and `real_pv_days.json` names its series but no host — the repo is
+  public); `collect_ui_licenses.py` copies the licence
   texts of the UI's production dependency tree (from `package-lock.json`)
   into `licenses\ui\` — the minified bundle has lost them, MIT/BSD want them
   shipped; Python and its packages bring theirs (`python\LICENSE.txt`,

@@ -65,7 +65,8 @@ def main() -> None:
             print(f"{d}  (skipped: no/empty data)")
         d += dt.timedelta(days=1)
     OUT.write_text(json.dumps({
-        "source": f"{INFLUX} {DB}.grid_data.{FIELD}",
+        # the series, not the host: this file is published with the dataset
+        "source": f"measured rooftop PV plant (InfluxDB {DB}.grid_data.{FIELD})",
         "generated": dt.datetime.utcnow().isoformat() + "Z",
         "peak_w": PEAK_W, "ref_max": REF_MAX, "tz": "Europe/Berlin",
         "steps": STEPS, "days": days,

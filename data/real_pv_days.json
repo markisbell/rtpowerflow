@@ -1,5 +1,5 @@
 {
-"source": "http://192.168.178.23:8086 griddata.grid_data.active_power_a",
+"source": "measured rooftop PV plant (InfluxDB griddata.grid_data.active_power_a)",
 "generated": "2026-07-01T15:17:22.838660Z",
 "peak_w": 600.0,
 "ref_max": 65.0,
