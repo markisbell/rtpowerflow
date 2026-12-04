@@ -1,0 +1,904 @@
+% Laborversuche — Beobachtbarkeit und Regelung eines Niederspannungsnetzes
+% Deutsche Fassung der Versuchsanleitungen (README.md, lab1-…, lab2-…, lab3-….md).
+% Alle Bedienelemente tragen die Bezeichnungen der DEUTSCHEN Oberfläche.
+% Übersetzen mit:  latexmk -pdf Laborversuche.tex
+\documentclass[11pt,a4paper,parskip=half-,DIV=12,headings=optiontoheadandtoc]{scrreprt}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[ngerman]{babel}
+\usepackage[autostyle=true,german=quotes]{csquotes}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[automark,headsepline]{scrlayer-scrpage}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\definecolor{shell}{gray}{0.96}
+\definecolor{bsp}{RGB}{0,84,159}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{shell},
+  frame=single, framerule=0pt,
+  xleftmargin=6pt, xrightmargin=6pt,
+  aboveskip=8pt, belowskip=8pt,
+  breaklines=true,
+  columns=fullflexible, keepspaces=true,
+}
+
+% ---- Auszeichnungen ------------------------------------------------
+\newcommand{\ui}[1]{\textsf{\bfseries #1}}           % Beschriftungen der Oberfläche
+\newcommand{\nach}{\unskip\,$\rightarrow$\,\allowbreak\ignorespaces}                % Menüpfad / Zeitspanne
+\newcommand{\el}[1]{\texttt{#1}}                     % Netzelemente, Dateien, Szenarien
+\emergencystretch=3em
+
+% ---- Kopf- und Fußzeile ---------------------------------------------
+\clearpairofpagestyles
+\ihead{\headmark}
+\ohead{Laborversuche Niederspannungsnetz}
+\cfoot[\pagemark]{\pagemark}
+\setkomafont{pageheadfoot}{\normalfont\small\sffamily}
+
+% ---- Gliederung: Kapitel = Versuch, Abschnitte ohne Nummer ------------
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{1}
+\renewcommand*{\chapterformat}{Versuch~\thechapter\enskip}
+\renewcommand*{\chaptermarkformat}{Versuch~\thechapter\enskip--\enskip}
+\RedeclareSectionCommand[beforeskip=1.4\baselineskip,afterskip=.4\baselineskip]{section}
+
+% Aufgabenüberschrift mit Zeitrichtwert
+\newcommand{\aufgabe}[3]{%
+  \section[tocentry={#1 -- #2},head={#1 -- #2}]{#1 -- #2\hfill{\normalfont\small\sffamily ca.\ #3\,min}}}
+
+% ---- Fragen: je Versuch durchlaufend nummeriert -----------------------
+\newlist{fragen}{enumerate}{1}
+\setlist[fragen]{label=\textbf{\arabic*.}, leftmargin=2.3em, resume}
+\setlist[itemize]{topsep=2pt}
+
+% ---- Tabellen zum Ausfüllen -----------------------------------------
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newenvironment{messtabelle}[1]
+  {\par\medskip\noindent\small\renewcommand{\arraystretch}{1.75}%
+   \tabularx{\textwidth}{#1}\hline}
+  {\endtabularx\par\medskip}
+\newcommand{\kopf}[1]{\textbf{#1}}
+
+% Kopf eines Versuchs: Gruppe / Datum / Namen
+\newcommand{\gruppenfeld}{%
+  \par\noindent{\small\renewcommand{\arraystretch}{1.75}%
+  \begin{tabularx}{\textwidth}{|l|X|l|p{3.2cm}|}\hline
+    Gruppe & & Datum & \\ \hline
+    Namen & \multicolumn{3}{X|}{} \\ \hline
+  \end{tabularx}}\par\medskip}
+
+% Steckbrief eines Versuchs
+\newcommand{\steckbrief}[3]{%
+  \par\noindent\begin{tabularx}{\textwidth}{@{}lX@{}}
+    \textbf{Szenario} & \el{#1} \\
+    \textbf{Dauer} & etwa #2 Minuten \\
+    \textbf{Voraussetzung} & #3 \\
+  \end{tabularx}\par}
+
+% Hinweis-Kasten: blaue Linien oben/unten (wie im Benutzerhandbuch)
+\newenvironment{hinweis}[1][Hinweis]
+  {\par\medskip
+   {\color{bsp}\hrule height 0.8pt}\nopagebreak\smallskip
+   \noindent\textbf{\textsf{\textcolor{bsp}{#1}}}\quad\ignorespaces}
+  {\par\nopagebreak\smallskip{\color{bsp}\hrule height 0.8pt}\par\medskip}
+
+\title{Laborversuche\\[4pt]\Large Beobachtbarkeit und Regelung\\eines Niederspannungsnetzes}
+\subtitle{Drei Versuchsanleitungen zum EchtzeitNetzSimulator}
+\author{}
+\date{Stand: November 2026}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+% ===================================================================
+\addchap{Einführung}
+\markboth{Einführung}{Einführung}
+
+Drei aufeinander aufbauende Versuche an \emph{einem} Netz und \emph{einem}
+Tag. Jeder Versuch setzt auf dem vorherigen auf:
+
+{\small\renewcommand{\arraystretch}{1.25}
+\noindent\begin{tabularx}{\textwidth}{@{}c L{3.1cm} X L{4.1cm}@{}}
+\toprule
+\textbf{Nr.} & \textbf{Titel} & \textbf{Leitfrage} & \textbf{Startszenario} \\
+\midrule
+1 & Blindflug & Warum braucht ein Verteilnetz Messungen? &
+    \el{Lab 1 - Blind grid} \\
+2 & Sehen & Was zeigen Smart Meter und Zustandsschätzung -- und worin
+    unterscheiden sich 15-Minuten- und 1-Minuten-Werte? &
+    \el{Lab 2 - Smart meters and state estimation} \\
+3 & Automatisch handeln & Was leisten ein Regler und ein rONT, wenn jeder
+    Knoten hochaufgelöst gemessen wird? &
+    \el{Lab 3 - Automatic control and rONT} \\
+\bottomrule
+\end{tabularx}}
+
+Geplante Dauer: etwa 90~Minuten je Versuch, in Gruppen von zwei bis drei
+Personen.
+
+\section{Vorbereitung}
+
+\begin{enumerate}
+  \item Simulator starten (\el{start\_netzsim.bat} unter Windows,
+    \el{./start\_netzsim.sh} unter Linux oder \el{docker compose up}) und
+    die Oberfläche im Browser öffnen.
+  \item Die Oberfläche startet auf Deutsch (Umschalter DE/EN oben rechts).
+    Alle Menü- und Feldbezeichnungen in dieser Anleitung sind die
+    deutschen.
+  \item Das Szenario des Versuchs laden: \ui{Datei \nach Szenario laden
+    \nach Lab \textit{n} - \dots} (die Szenarien tragen englische Namen).
+    Das Laden setzt alles zurück -- Netz, Anlagen, Messungen und Uhr --,
+    man kann also jederzeit von vorn beginnen.
+\end{enumerate}
+
+Das Benutzerhandbuch (\ui{Hilfe \nach Benutzerhandbuch (PDF)}) erklärt jede
+Funktion. Die Kapitel \emph{Beobachtbarkeit und Zustandsschätzung} sowie
+\emph{Anlagen und Regler} sind die Hintergrundlektüre zu diesen Versuchen.
+
+\section{Das Labornetz}
+
+Ein reales, entlang der Straßen geführtes vorstädtisches
+Niederspannungsnetz (Katalogname \emph{Vorstädtisches NS-Netz
+$\cdot$ 265991}):
+
+\begin{itemize}
+  \item eine 20/0,4-kV-Ortsnetzstation (\el{MS/NS-Station},
+    \textbf{250\,kVA}) mit der NS-Sammelschiene \el{LV\_station};
+  \item 61 Kabel und 33 Hausanschlüsse; die Hauptkabel sind für
+    \textbf{225\,A} bemessen, die Hausanschlusskabel für 107\,A;
+  \item \textbf{Hauptstrang}: Station \nach Kabel \el{L43} (Strangkopf)
+    \nach \el{L20} \nach Kabelverteiler \el{cab5} \nach \el{L18} \nach
+    Kabelverteiler \el{cab4} \nach \textbf{\el{L12}} (109\,m) \nach
+    Kabelverteiler \el{cab6}. Hinter \el{L12} liegt ein Neubaugebiet mit
+    17~Häusern;
+  \item ein \textbf{zweiter Strang} (Kabel \el{L0} \dots) mit sieben
+    Häusern.
+\end{itemize}
+
+Angeschlossen ist in allen drei Versuchen dasselbe:
+
+{\small\renewcommand{\arraystretch}{1.25}
+\noindent\begin{tabularx}{\textwidth}{@{}L{3.6cm} X L{4.3cm}@{}}
+\toprule
+\textbf{Anlagen} & \textbf{Wo} & \textbf{Verhalten} \\
+\midrule
+22 PV-Dachanlagen, je 12\,kWp &
+  alle 17 Häuser des Neubaugebiets hinter \el{L12} sowie 5 Häuser am
+  zweiten Strang &
+  gemessener PV-Tagesgang (siehe Regler \ui{Tag}) \\
+6 Schnellladepunkte, je 22\,kW &
+  Häuser \el{load8}, \el{load9}, \el{load10}, \el{load6}, \el{load11},
+  \el{load12} -- am Hauptstrang \textbf{vor} \el{L12} &
+  laden 10:30--14:30~Uhr, Start im Abstand von 6~Minuten \\
+15 Wallboxen, je 11\,kW &
+  12 Häuser des Neubaugebiets, 3 Häuser am zweiten Strang &
+  Start zwischen 17:00 und 18:30~Uhr, Ladedauer 4~Stunden \\
+33 Haushaltslasten &
+  jedes Haus &
+  Profile des LoadProfileGenerator \\
+\bottomrule
+\end{tabularx}}
+
+Auf der Karte trägt ein Haus mit PV-Anlage ein Sonnen-Symbol und ein Haus
+mit Ladepunkt ein Stecker-Symbol. (Der Zähler in der Menüleiste nennt
+33~PV-Anlagen: Er zählt die Anlagen, bevor das Szenario sie reduziert --
+vorhanden sind 22.)
+
+\section{Grenzwerte in allen Versuchen}
+
+{\renewcommand{\arraystretch}{1.2}
+\noindent\begin{tabularx}{\textwidth}{@{}L{5.2cm} X@{}}
+\toprule
+\textbf{Größe} & \textbf{Grenzwert} \\
+\midrule
+Kabelauslastung & 100\,\% des Bemessungsstroms \\
+Transformatorauslastung & 100\,\% von 250\,kVA \\
+Spannung bei jedem Kunden & 230\,V $\pm$ 10\,\% \nach
+  \textbf{207\,V \dots\ 253\,V} (DIN EN 50160) \\
+\bottomrule
+\end{tabularx}}
+
+\section{Arbeiten mit dem Simulator}
+
+\begin{description}[style=nextline,leftmargin=1.5em]
+  \item[Zeit] Ein Simulationsschritt ist eine Minute. Die Szenarien laufen
+    mit 0,2\,s je Schritt: Eine Stunde dauert 12~Sekunden, der ganze Tag
+    etwa fünf Minuten. Mit \ui{Pause} und \ui{Start} anhalten und
+    fortsetzen, mit dem Regler \ui{Zeitpunkt} springen, mit dem Regler
+    \ui{Schrittdauer} verlangsamen (bis 1\,s je Schritt).
+  \item[Geschwindigkeit und Schätzung] Eine Zustandsschätzung braucht etwa
+    0,3 bis 0,8\,s Rechenzeit. Bei 0,2\,s je Schritt wird die Schätzung --
+    und jeder Regler, der von ihr abhängt -- deshalb nur alle paar
+    simulierten Minuten erneuert. Immer wenn es auf den genauen
+    \emph{Zeitpunkt} eines Ereignisses ankommt (erster Alarm, erster
+    Reglereingriff), die \ui{Schrittdauer} für diese Minuten auf 1\,s
+    stellen: Dann erhält jede simulierte Minute ihre eigene Schätzung.
+  \item[Tag] Der Regler \ui{Tag} wählt einen gemessenen PV-Tag.
+    \el{2026-05-01} ist ein klarer Tag (Voreinstellung), \el{2026-05-06}
+    ein Tag mit wechselnder Bewölkung.
+  \item[Drei Sichten] (Umschalter in der Menüleiste)
+    \begin{itemize}
+      \item \ui{Lastfluss} -- die Wahrheit, also der vollständig gelöste
+        Lastfluss. Das ist die \emph{Sicht der Lehrenden}: Ein realer
+        Netzbetreiber hat sie nie.
+      \item \ui{Gemessen} -- nur, was die installierten Messgeräte
+        liefern. Alles andere ist grau.
+      \item \ui{Schätzung} -- die Zustandsschätzung (WLS), berechnet aus
+        den Messwerten, dem Netzmodell und Standardannahmen über nicht
+        gemessene Kunden.
+    \end{itemize}
+  \item[Elemente] Ein Klick auf einen Knoten, ein Kabel oder den
+    Transformator zeigt dessen aktuelle Werte; ein \textbf{Rechtsklick}
+    öffnet das Aktionsmenü (\ui{Tagesverlauf}, \ui{Messung platzieren},
+    \dots); \textbf{Strg+Klick} heftet die Sektion des Elements mit
+    seinem Tagesverlauf im Seitenpanel an.
+  \item[Messgeräte] Das Menü \ui{Messungen} platziert viele Geräte auf
+    einmal (\ui{Alle Knoten}, \ui{Stationen}, \ui{Alle löschen}) und
+    schaltet alle Geräte zwischen \ui{TAF7} (nur 15-Minuten-Mittelwert der
+    Wirkleistung) und \ui{TAF9/10/14} (Spannung, $P$, $Q$ und Strom im
+    Minutentakt) um. Einzelne Geräte werden über das Aktionsmenü des
+    Elements platziert.
+  \item[Tagesverläufe] Die Tagesgrafiken zeigen immer den
+    \textbf{ungeregelten} Tag; Regler und rONT wirken nur in der laufenden
+    Simulation.
+\end{description}
+
+\section{Dateien}
+
+Die drei Szenario-Rezepte liegen in \el{data/scenarios/} (\el{lab-1-\dots},
+\el{lab-2-\dots}, \el{lab-3-\dots}). Sie unterscheiden sich nur in den
+installierten Messgeräten.
+
+% ===================================================================
+\chapter[head={Blindflug},tocentry={Blindflug: Warum ein Verteilnetz Messungen braucht}]%
+  {Blindflug: Warum ein Verteilnetz Messungen braucht}
+\restartlist{fragen}
+
+\gruppenfeld
+\steckbrief{Lab 1 - Blind grid}{90}{Kapitel \emph{Einführung} gelesen
+  (Netz, Grenzwerte, Bedienung des Simulators)}
+
+\section{Lernziele}
+
+Nach diesem Versuch können Sie
+\begin{itemize}
+  \item beschreiben, wie PV-Einspeisung und das Laden von E-Autos Kabel
+    \emph{im Inneren} eines Strangs überlasten,
+  \item erklären, warum eine Messung an der Station (und eine Sicherung am
+    Strangkopf) eine solche Überlast nicht sehen kann,
+  \item beurteilen, was eine Zustandsschätzung wert ist, die nur eine
+    Stationsmessung zur Verfügung hat.
+\end{itemize}
+
+\section{Hintergrund}
+
+Niederspannungsnetze wurden für die Versorgung in eine Richtung gebaut und
+nie gemessen: Der Betreiber kannte die Jahresenergie jedes Kunden, nicht
+den Zustand des Netzes. Den Schutz übernimmt eine NH-Sicherung am Kopf
+jedes Strangs. Mit vielen PV-Anlagen und Ladepunkten fließt die Leistung
+nicht mehr nur von der Station nach außen -- sie fließt auch
+\emph{zwischen} den Kunden desselben Strangs.
+
+In diesem Versuch wird zunächst nichts gemessen. Nur Sie sehen die
+Wahrheit: Die Sicht \ui{Lastfluss} zeigt den vollständig gelösten
+Lastfluss. Ein realer Betreiber hat diese Sicht nie. Nutzen Sie sie als
+Referenz, an der Sie messen, was der Betreiber wissen kann.
+
+\section{Vorbereitung}
+
+\begin{enumerate}[label=\alph*)]
+  \item \ui{Datei \nach Szenario laden \nach Lab 1 - Blind grid}. Die Uhr
+    startet um 10:00~Uhr am klaren Tag (\el{2026-05-01}), es ist kein
+    Messgerät installiert.
+  \item Sicht \ui{Lastfluss} wählen. Simulation pausieren.
+\end{enumerate}
+
+\aufgabe{Aufgabe 1}{Das Netz kennenlernen}{10}
+
+Erkunden Sie die Karte in der Sicht \ui{Lastfluss}.
+
+\begin{fragen}
+  \item Suchen Sie die Station, den Strangkopf \el{L43}, die
+    Kabelverteiler \el{cab5}, \el{cab4}, \el{cab6} und das Kabel
+    \el{L12}. Klicken Sie die Elemente an, um ihre Bemessungswerte
+    abzulesen.
+  \item Notieren Sie: Bemessungsleistung des Transformators,
+    Bemessungsstrom von \el{L12}, Bemessungsstrom eines
+    Hausanschlusskabels.
+  \item Wo befinden sich die PV-Anlagen (Sonnen-Symbol), wo die
+    Ladepunkte (Stecker-Symbol)? Skizzieren Sie den Hauptstrang mit der
+    Lage von \el{L12}, der sechs Schnellladepunkte und des Neubaugebiets.
+\end{fragen}
+
+\aufgabe{Aufgabe 2}{Der wahre Tag}{20}
+
+Lassen Sie die Simulation in der Sicht \ui{Lastfluss} von 10:00 bis
+22:00~Uhr laufen. Halten Sie zu den drei folgenden Zeitpunkten an (mit dem
+Regler \ui{Zeitpunkt} zurückspringen, falls Sie einen verpasst haben) und
+füllen Sie die Tabelle aus. Kabelwerte lesen Sie per Klick auf das Kabel
+ab.
+
+\begin{messtabelle}{|L{8.2cm}|C|C|C|}
+\kopf{Wahre Werte} & \kopf{12:30} & \kopf{15:00} & \kopf{20:30} \\ \hline
+Höchste Kabelauslastung (\%) und welches Kabel & & & \\ \hline
+Strom in \el{L12} (A) & & & \\ \hline
+Strom im Strangkopf \el{L43} (A) & & & \\ \hline
+Transformatorauslastung (\%) & & & \\ \hline
+Niedrigste / höchste Spannung (V) & & & \\ \hline
+Austausch mit dem MS-Netz (kW; Bezug $+$ / Rückspeisung $-$) & & & \\ \hline
+Gesamtlast / Gesamterzeugung (kW) & & & \\ \hline
+\end{messtabelle}
+
+Heften Sie anschließend die Tagesverläufe von \el{L12} und \el{L43} an
+(Strg+Klick auf das Kabel):
+
+\begin{fragen}
+  \item In welchen Zeiträumen liegt jedes der beiden Kabel über 100\,\%?
+  \item Ist der Transformator jemals überlastet? Liegt die Spannung
+    jemals außerhalb von 207 \dots\ 253\,V -- wo und wann?
+  \item Der Tag hat drei kritische Episoden. Benennen Sie sie und geben
+    Sie für jede an, was sie verursacht und in welche Richtung die
+    Leistung durch \el{L12} fließt.
+\end{fragen}
+
+\aufgabe{Aufgabe 3}{Was der Betreiber sieht: nichts}{5}
+
+Wechseln Sie in die Sicht \ui{Gemessen}, dann in die Sicht \ui{Schätzung}.
+
+\begin{fragen}
+  \item Was wird angezeigt? Warum lässt sich keine Schätzung berechnen?
+\end{fragen}
+
+\aufgabe{Aufgabe 4}{Der Klassiker: eine Messung an der Station}{20}
+
+Installieren Sie, was eine \enquote{digitale Ortsnetzstation} hat:
+\ui{Messungen \nach Stationen} (eine Transformatormessung und ein
+Messgerät an der NS-Sammelschiene). Bleiben Sie in der Sicht
+\ui{Gemessen}, lassen Sie den Tag erneut laufen und notieren Sie zu
+denselben drei Zeitpunkten:
+
+\begin{messtabelle}{|L{8.2cm}|C|C|C|}
+\kopf{An der Station gemessen} & \kopf{12:30} & \kopf{15:00} & \kopf{20:30} \\ \hline
+Transformatorauslastung (\%) & & & \\ \hline
+Wirkleistung über den Transformator (kW) & & & \\ \hline
+Spannung der Sammelschiene (V) & & & \\ \hline
+\end{messtabelle}
+
+\begin{fragen}
+  \item Vergleichen Sie mit Aufgabe~2. Zu welchem der drei Zeitpunkte
+    würde der Betreiber misstrauisch, zu welchem überhaupt nicht?
+  \item Um 12:30~Uhr ist die Station schwach ausgelastet, obwohl
+    \el{L12} überlastet ist. Erklären Sie das mit einer Leistungsbilanz
+    des Hauptstrangs (Erzeugung hinter \el{L12}, Verbrauch davor).
+  \item Der Strang ist durch eine NH-Sicherung an seinem Kopf geschützt
+    (Kabel \el{L43}, Bemessungsstrom 225\,A). Nehmen Sie Ihre Ströme aus
+    Aufgabe~2: Würde die Sicherung \el{L12} um 12:30~Uhr schützen? Und
+    um 20:30~Uhr?
+\end{fragen}
+
+\aufgabe{Aufgabe 5}{Zustandsschätzung nur mit der Stationsmessung}{20}
+
+Wechseln Sie in die Sicht \ui{Schätzung}. Der Schätzer verteilt nun das,
+was die Station misst, mit seinen Standardannahmen auf die Kunden. Lassen
+Sie den Tag noch einmal laufen und tragen Sie ein:
+
+\begin{messtabelle}{|L{8.2cm}|C|C|C|}
+\kopf{Geschätzt} & \kopf{12:30} & \kopf{15:00} & \kopf{20:30} \\ \hline
+Höchste Kabelauslastung (\%) und welches Kabel & & & \\ \hline
+Auslastung von \el{L12} (\%) & & & \\ \hline
+Niedrigste / höchste Spannung (V) & & & \\ \hline
+Angezeigter \ui{Schätzfehler max $|\Delta U|$} (V) & & & \\ \hline
+\end{messtabelle}
+
+\begin{fragen}
+  \item Für jeden Zeitpunkt: Schlägt die Schätzung Alarm? Ist es das
+    richtige Kabel?
+  \item Warum ist die Schätzung um 12:30~Uhr unbrauchbar, liegt abends
+    beim Strangkopf aber ungefähr richtig? Welche Information fehlt dem
+    Schätzer?
+  \item Selbst abends liegt die Schätzung bei \el{L12} und bei der
+    niedrigsten Spannung falsch. Warum?
+  \item \emph{Optional.} Öffnen Sie \ui{Messungen \nach
+    Schätz-Richtlinie\dots} und erlauben Sie PV- und
+    E-Auto-Pseudomesswerte (\ui{PV-Pseudomesswerte verwenden},
+    \ui{E-Auto-Pseudomesswerte verwenden}). Wird die Schätzung um
+    12:30~Uhr brauchbar? Stellen Sie die Richtlinie danach wieder zurück.
+\end{fragen}
+
+\aufgabe{Aufgabe 6}{Schlussfolgerungen}{10}
+
+\begin{fragen}
+  \item Fassen Sie in einer Tabelle zusammen, welche der drei Episoden
+    sichtbar ist (a)~ohne jede Messung, (b)~für die Sicherung, (c)~in der
+    Stationsmessung, (d)~in der Schätzung auf Basis der Stationsmessung.
+  \item Kabel tragen keine Messgeräte. Welche Größen, wo gemessen,
+    würden es dem Betreiber erlauben, die Auslastung von \el{L12} zu
+    rekonstruieren? Schlagen Sie ein Messkonzept mit möglichst wenigen
+    Geräten vor -- Sie überprüfen es in Versuch~2.
+\end{fragen}
+
+\section{Abgabe}
+
+Die drei ausgefüllten Tabellen, Ihre Skizze des Strangs und die Antworten
+auf die Fragen 4--13, 15 und 16.
+
+% ===================================================================
+\chapter[head={Sehen},tocentry={Sehen: Smart Meter, Zustandsschätzung und manuelles Engpassmanagement}]%
+  {Sehen: Smart Meter, Zustandsschätzung und manuelles Engpassmanagement}
+\restartlist{fragen}
+
+\gruppenfeld
+\steckbrief{Lab 2 - Smart meters and state estimation}{90}{Versuch~1;
+  Kapitel \emph{Einführung}}
+
+\section{Lernziele}
+
+Nach diesem Versuch können Sie
+\begin{itemize}
+  \item Smart Meter so platzieren, dass eine Zustandsschätzung die
+    Überlast eines nicht gemessenen Kabels aufdeckt, und erklären, warum
+    manche Platzierungen funktionieren und andere nicht,
+  \item den Unterschied zwischen \textbf{TAF-7}-Daten
+    (15-Minuten-Mittelwert der Wirkleistung) und
+    \textbf{TAF-9/10/14}-Daten (Spannung, $P$, $Q$, Strom im Minutentakt)
+    erklären und zeigen, was die jeweiligen Daten verbergen oder
+    offenlegen,
+  \item eine Überlast auf Basis der Schätzung von Hand beseitigen --
+    durch Abregeln der Einspeisung oder Verschieben von Last -- und die
+    Grenzen dieses manuellen Vorgehens beurteilen.
+\end{itemize}
+
+\section{Hintergrund}
+
+Versuch~1 hat am klaren Tag drei Überlast-Episoden gezeigt:
+
+{\small\renewcommand{\arraystretch}{1.25}
+\noindent\begin{tabularx}{\textwidth}{@{}L{4.3cm} L{2.4cm} L{3.6cm} X@{}}
+\toprule
+\textbf{Episode} & \textbf{Zeit} & \textbf{Überlastet} &
+  \textbf{Von der Station aus sichtbar?} \\
+\midrule
+A -- mittags, im Inneren des Strangs & 10:49--14:30 & \el{L12} & nein \\
+B -- nachmittags, PV-Rückspeisung & 14:30--16:00 &
+  \el{L12}, \el{L18}, \el{L20}, \el{L43} &
+  nur nahe der Station, überzeichnet \\
+C -- abends, Laden der E-Autos & 18:55--21:00 &
+  \el{L43}, \el{L20}, \el{L18}, \el{L12}; Spannung unter 207\,V &
+  nur nahe der Station, überzeichnet \\
+\bottomrule
+\end{tabularx}}
+
+Ein Smart-Meter-Gateway (SMGW) am Hausanschluss kann Daten in
+verschiedenen Tarifanwendungsfällen (TAF) liefern:
+
+\begin{itemize}
+  \item \textbf{TAF~7} -- der Zählerstandsgang: ein Wert je
+    Viertelstunde, die \textbf{mittlere Wirkleistung} des abgeschlossenen
+    Intervalls. Keine Spannung, keine Blindleistung. Das liefert der
+    Standard-Rollout.
+  \item \textbf{TAF~9/10/14} -- Netzzustandsdaten: \textbf{Spannung, $P$,
+    $Q$ und Strom im Minutentakt}. Das hätte ein Netzbetreiber gern.
+\end{itemize}
+
+Kabel tragen keine Messung. Ihre Auslastung muss aus dem \emph{berechnet}
+werden, was an den Knoten gemessen wird -- das ist die Aufgabe der
+Zustandsschätzung.
+
+\section{Vorbereitung}
+
+\begin{enumerate}[label=\alph*)]
+  \item \ui{Datei \nach Szenario laden \nach Lab 2 - Smart meters and
+    state estimation}. Die Station ist gemessen (Transformator und
+    NS-Sammelschiene), sonst nichts. Klarer Tag, 10:00~Uhr, alle Geräte
+    im Modus TAF~9/10/14.
+  \item Sicht \ui{Schätzung} wählen. Die Sicht \ui{Lastfluss} bleibt Ihre
+    Referenz für die Wahrheit -- wechseln Sie nach Bedarf hin und her.
+\end{enumerate}
+
+\aufgabe{Teil A}{Wo messen?}{35}
+
+Sie platzieren Messgeräte Schritt für Schritt und prüfen jedes Mal, ob
+die Schätzung die Überlast von \el{L12} findet. Ein Messgerät platzieren
+Sie mit \textbf{Rechtsklick auf den Knoten \nach} \ui{Messung platzieren}
+(entfernen entsprechend mit \ui{Messung entfernen}). Springen Sie nach
+jedem Schritt mit dem Regler \ui{Zeitpunkt} auf 12:15~Uhr, lassen Sie die
+Simulation bis 12:30~Uhr laufen, pausieren Sie und notieren Sie die Werte;
+verfahren Sie dann ebenso für 20:15 \nach 20:30~Uhr.
+
+\begin{messtabelle}{|c|L{4.6cm}|C|C|C|C|}
+\kopf{Nr.} & \kopf{Messgeräte (zusätzlich zur Station)} &
+  \kopf{\el{L12} um 12:30 (\%)} &
+  \kopf{Höchste Spannung um 12:30 (V)} &
+  \kopf{\el{L12} um 20:30 (\%)} &
+  \kopf{Höchste Kabel\-auslastung um 20:30 (\%)} \\ \hline
+0 & keine & & & & \\ \hline
+1 & Kabelverteiler \el{cab6} (Mitte des Neubaugebiets) & & & & \\ \hline
+2 & \el{cab6} entfernen; drei Schnellladepunkte messen: \el{load8},
+    \el{load9}, \el{load10} & & & & \\ \hline
+3 & alle sechs Schnellladepunkte: zusätzlich \el{load6}, \el{load11},
+    \el{load12} & & & & \\ \hline
+4 & \ui{Messungen \nach Alle Knoten} & & & & \\ \hline
+-- & \textbf{Wahrheit} (Sicht \ui{Lastfluss}) & & & & \\ \hline
+\end{messtabelle}
+
+\noindent{\small Die vier Wertespalten der Zeilen 0--4 sind
+\emph{geschätzte} Werte (Sicht \ui{Schätzung}).}
+
+\begin{fragen}
+  \item Schritt~1 fügt eine Spannungsmessung in der Mitte des
+    Neubaugebiets hinzu. Was verbessert sie, was nicht? Warum reicht eine
+    Spannung nicht aus, um den Strom in \el{L12} zu bestimmen?
+  \item Drei von sechs Ladepunkten reichen nicht, alle sechs schon.
+    Erklären Sie das mit der Leistungsbilanz des Hauptstrangs: Welche
+    Größe ist für den Schätzer in Schritt~2 noch frei, und was legt sie in
+    Schritt~3 fest?
+  \item Schritt~3 verwendet sechs Messgeräte, Schritt~4 zweiundsechzig.
+    Vergleichen Sie die Ergebnisse. Was folgt daraus für ein
+    wirtschaftliches Messkonzept? Welche Kunden sollten zuerst gemessen
+    werden?
+  \item In Schritt~3 ist keine PV-Anlage gemessen, und doch stimmt die
+    Schätzung der PV-getriebenen Überlast. Was weiß der Schätzer über die
+    nicht gemessenen PV-Anlagen? Wäre das Ergebnis ebenso gut, wenn sich
+    die PV-Anlagen in Größe und Ausrichtung stark unterschieden?
+\end{fragen}
+
+\aufgabe{Teil B}{15-Minuten-Werte oder 1-Minuten-Werte?}{30}
+
+Verwenden Sie den Vollausbau (\ui{Messungen \nach Alle Knoten}), damit
+die Datenauflösung der einzige Unterschied ist. Schalten Sie alle Geräte
+mit \ui{Messungen \nach TAF7} bzw.\ \ui{Messungen \nach TAF9/10/14} um.
+Nach dem Umschalten auf TAF~7 liefert ein Gerät nichts, bis seine erste
+Viertelstunde abgeschlossen ist -- springen Sie deshalb immer mindestens
+20~Minuten vor den Zeitraum, den Sie beobachten wollen.
+
+\subsection*{B1 -- Die Abendrampe (klarer Tag)}
+
+Lassen Sie 18:30 \nach 20:45~Uhr zweimal laufen, einmal je Modus, in der
+Sicht \ui{Schätzung}. Um den Zeitpunkt des ersten Alarms zu erfassen,
+stellen Sie zwischen 18:45 und 19:35~Uhr die \ui{Schrittdauer} auf 1\,s.
+
+\begin{messtabelle}{|L{6.6cm}|C|C|C|}
+ & \kopf{Wahrheit} & \kopf{Schätzung, TAF~9/10/14} &
+   \kopf{Schätzung, TAF~7} \\ \hline
+Zeitpunkt, zu dem erstmals ein Kabel 100\,\% überschreitet & & & \\ \hline
+Höchste Kabelauslastung um 19:30 (\%) & & & \\ \hline
+Höchste Kabelauslastung um 20:30 (\%) & & & \\ \hline
+Niedrigste Spannung um 20:30 (V) & & & \\ \hline
+Ist die Verletzung der 207-V-Grenze sichtbar? & & & \\ \hline
+\end{messtabelle}
+
+\begin{fragen}
+  \item Wie spät schlägt die TAF-7-Sicht Alarm? Erklären Sie die
+    Verzögerung aus der Art, wie ein TAF-7-Wert entsteht.
+  \item Warum übersieht die TAF-7-Schätzung die Unterspannung selbst
+    dann, wenn die Last stationär geworden ist?
+\end{fragen}
+
+\subsection*{B2 -- Wechselnde Bewölkung}
+
+Stellen Sie den Regler \ui{Tag} auf \el{2026-05-06} und lassen Sie
+10:30 \nach 14:30~Uhr laufen, wieder einmal je Modus. Heften Sie den
+Tagesverlauf von \el{L12} an (Strg+Klick): In der Sicht \ui{Schätzung}
+überlagert er Wahrheit, Messwerte und Schätzung.
+
+\begin{messtabelle}{|L{6.6cm}|C|C|C|}
+\kopf{10:30--14:30~Uhr} & \kopf{Wahrheit} &
+  \kopf{Schätzung, TAF~9/10/14} & \kopf{Schätzung, TAF~7} \\ \hline
+Höchste Auslastung von \el{L12} (\%) & & & \\ \hline
+Ungefähr wie viele getrennte Überlast-Ausschläge? & & & \\ \hline
+Zeitpunkt der ersten Anzeige über 100\,\% & & & \\ \hline
+\end{messtabelle}
+
+\begin{fragen}
+  \item Beschreiben Sie, was die TAF-7-Kurve aus den Ausschlägen macht.
+    Wenn die TAF-7-Sicht mehr als 100\,\% zeigt: Ist \el{L12} \emph{in
+    diesem Moment} überlastet?
+  \item Ein Kabel erwärmt sich langsam (thermische Zeitkonstante von
+    einigen zehn Minuten), eine Spannungsgrenze wird augenblicklich
+    verletzt. Für welches der beiden Probleme ist der
+    15-Minuten-Mittelwert eine brauchbare Beschreibung, für welches
+    nicht?
+  \item Nennen Sie eine Aufgabe eines Netzbetreibers, für die
+    TAF-7-Daten völlig ausreichen, und eine, für die sie nutzlos sind.
+\end{fragen}
+
+Stellen Sie vor Teil~C den Regler \ui{Tag} zurück auf \el{2026-05-01} und
+die Messgeräte zurück auf \ui{TAF9/10/14}.
+
+\aufgabe{Teil C}{Die Überlast von Hand beseitigen}{25}
+
+Sie sind der Netzführer. Mit dem vollständigen 1-Minuten-Rollout sehen
+Sie in der Sicht \ui{Schätzung} alles. Beseitigen Sie die Überlast von
+\el{L12} zwischen 10:45 und 16:00~Uhr mit den beiden Mitteln, die der
+Simulator an jedem Haus bietet (Strg+Klick auf das Haus heftet seine
+Sektion im Seitenpanel an; dort finden Sie die Schieberegler, bestätigt
+wird mit \ui{OK}):
+
+\begin{itemize}
+  \item \textbf{Einspeisung abregeln} -- die Größe (kWp) einer PV-Anlage
+    verringern,
+  \item \textbf{Last verschieben} -- den \ui{Beginn} eines
+    E-Auto-Ladefensters verlegen (\ui{Dauer} 1 bis 4~Stunden).
+\end{itemize}
+
+\begin{fragen}
+  \item Erarbeiten Sie eine Maßnahme, die \el{L12} im gesamten Zeitraum
+    bei höchstens 100\,\% hält -- mit möglichst wenig verlorener
+    PV-Energie. Dokumentieren Sie jeden Eingriff (Haus, alter Wert, neuer
+    Wert) und überprüfen Sie das Ergebnis mit einem Lauf 10:30 \nach
+    16:15~Uhr.
+  \item Schätzen Sie die PV-Energie ab, die Ihre Maßnahme an diesem Tag
+    verschenkt. Wie viel davon wäre nötig gewesen, wenn Sie nur dann
+    hätten abregeln können, wenn das Kabel tatsächlich überlastet ist?
+  \item Welche Ihrer Eingriffe helfen auch am Abend (Episode~C)?
+  \item Stellen Sie sich nun den bewölkten Tag aus Teil~B2 und
+    15-Minuten-Daten vor. Könnten Sie dieselbe Aufgabe von Hand
+    erledigen? Was bräuchte man stattdessen? (\nach Versuch~3)
+\end{fragen}
+
+\section{Abgabe}
+
+Die drei ausgefüllten Tabellen, die Liste der Eingriffe aus Frage~10 und
+die Antworten auf die Fragen 1--13.
+
+% ===================================================================
+\chapter[head={Automatisch handeln},tocentry={Automatisch handeln: Netzregler und rONT im vollständig gemessenen Netz}]%
+  {Automatisch handeln: Netzregler und rONT im vollständig gemessenen Netz}
+\restartlist{fragen}
+
+\gruppenfeld
+\steckbrief{Lab 3 - Automatic control and rONT}{90}{Versuche~1 und~2;
+  Kapitel \emph{Einführung}}
+
+\section{Lernziele}
+
+Nach diesem Versuch können Sie
+\begin{itemize}
+  \item erklären, wie ein Überlast-Regler im Sinne von §\,14a~EnWG
+    (Dimmen steuerbarer Verbrauchseinrichtungen) und des
+    Einspeisemanagements (Abregeln von PV) als geschlossener Regelkreis
+    arbeitet und was seine Grenze und seine Hysterese bewirken,
+  \item erklären, was ein regelbarer Ortsnetztransformator (rONT) für
+    die Spannung in einem Niederspannungsnetz leisten kann und was nicht,
+  \item ein ungeregeltes, ein von Hand geführtes und ein automatisch
+    geregeltes Netz vergleichen und benennen, was die Automatisierung
+    voraussetzt.
+\end{itemize}
+
+\section{Hintergrund}
+
+\textbf{Annahme dieses Versuchs:} Der Rollout ist abgeschlossen. Jeder
+Knoten trägt ein Smart-Meter-Gateway, das TAF-9/10/14-Daten liefert
+(Spannung, $P$, $Q$, Strom, einmal je Minute), und die Station ist
+gemessen. Die Zustandsschätzung gibt deshalb jede Minute den wahren
+Netzzustand wieder -- der Betreiber sieht endlich das, was Sie in
+Versuch~1 in der Sicht \ui{Lastfluss} gesehen haben.
+
+Zwei Stellglieder stehen zur Verfügung:
+
+\begin{itemize}
+  \item Der \textbf{Netzregler an der Station} überwacht die höchste
+    Auslastung im Netz. Oberhalb seiner \textbf{Grenze} drosselt er in
+    Schritten von 25~Prozentpunkten je Minute -- die PV-Einspeisung, wenn
+    das Netz zurückspeist, das Laden der E-Autos, wenn es bezieht. Sobald
+    die Auslastung unter die Freigabeschwelle (80\,\%) gefallen ist, gibt
+    er in Schritten von 5~Prozentpunkten je Minute wieder frei.
+  \item Der \textbf{rONT} ist ein Laststufenschalter am
+    Stationstransformator ($\pm$\,4~Stufen zu je 1,5\,\%). Er hält die
+    Spannung der NS-Sammelschiene in einem Band um seinen
+    \textbf{Sollwert} (Voreinstellung 230\,V $\pm$ 3,5\,V) und schaltet je
+    Eingriff eine Stufe.
+\end{itemize}
+
+Beide sehen nur, was der Betreiber sieht -- Messwerte und die Schätzung.
+Beim vollständigen Rollout ist das die Wahrheit; ihre Wirkung können Sie
+deshalb in der Sicht \ui{Lastfluss} beurteilen.
+
+\begin{hinweis}
+Die Tagesverläufe zeigen immer den \emph{ungeregelten} Tag. Die Wirkung
+von Regler und rONT ist in den Live-Werten und auf der Karte sichtbar.
+\end{hinweis}
+
+\section{Vorbereitung}
+
+\begin{enumerate}[label=\alph*)]
+  \item \ui{Datei \nach Szenario laden \nach Lab 3 - Automatic control
+    and rONT}. Alle 62~Knoten und der Transformator sind im Modus
+    TAF~9/10/14 gemessen. Klarer Tag, 10:00~Uhr.
+  \item Wechseln Sie zwischen den Sichten \ui{Schätzung} und
+    \ui{Lastfluss} und vergleichen Sie einige Werte. Notieren Sie den
+    angezeigten \ui{Schätzfehler max $|\Delta U|$}.
+\end{enumerate}
+
+\aufgabe{Teil A}{Der Netzregler}{35}
+
+\subsection*{A1 -- Platzieren und beobachten}
+
+Rechtsklick auf den Transformator \nach \ui{Netzregler @ Station}. Die
+Regler-Sektion im Seitenpanel zeigt, was der Regler sieht und was er tut
+(\ui{sieht Auslastung}, \ui{E-Auto-Ladung auf}, \ui{PV-Einspeisung auf}).
+Lassen Sie den Tag von 10:00 bis 22:00~Uhr laufen und notieren Sie:
+
+\begin{messtabelle}{|L{5.0cm}|C|C|C|C|C|C|}
+ & \kopf{10:40} & \kopf{12:30} & \kopf{15:00} & \kopf{17:30} &
+   \kopf{19:30} & \kopf{20:30} \\ \hline
+Regler sieht Auslastung (\%) & & & & & & \\ \hline
+PV-Einspeisung auf (\%) & & & & & & \\ \hline
+E-Auto-Ladung auf (\%) & & & & & & \\ \hline
+Wahre höchste Kabelauslastung (\%) & & & & & & \\ \hline
+Wahre niedrigste / höchste Spannung (V) & & & & & & \\ \hline
+\end{messtabelle}
+
+Notieren Sie außerdem, wann der Regler mittags und abends erstmals
+eingreift und wann er wieder vollständig freigegeben hat. (Für genaue
+Zeiten kurz vor 10:45 und 18:50~Uhr die \ui{Schrittdauer} auf 1\,s
+stellen.)
+
+\begin{fragen}
+  \item Welchen Hebel zieht der Regler mittags, welchen abends? Wie
+    entscheidet er das?
+  \item Im Moment des ersten Eingriffs liegt die wahre Auslastung kurz
+    über 100\,\%. Warum kann ein Regler im geschlossenen Kreis das nicht
+    verhindern?
+  \item Nach dem ersten Eingriff kehrt der PV-Faktor über Stunden nicht
+    auf 100\,\% zurück, obwohl die Auslastung unter der Grenze liegt.
+    Warum? Was würde ohne dieses Verhalten geschehen?
+  \item Klicken Sie ein PV-Haus am \textbf{zweiten} Strang an. Wird es
+    abgeregelt? Trägt es zur Überlast von \el{L12} bei? Beurteilen Sie
+    die Selektivität des Reglers.
+  \item Vergleichen Sie mit Ihrer manuellen Maßnahme aus Versuch~2: Wie
+    viel PV-Leistung nimmt der Regler weg, von wem und wie lange?
+\end{fragen}
+
+\subsection*{A2 -- Die Grenze}
+
+Stellen Sie die \ui{Grenze} des Reglers auf 80\,\% (die Freigabeschwelle
+rückt dann auf fünf Punkte unter die Grenze, also 75\,\%) und beobachten
+Sie 10:00 \nach 12:00~Uhr sowie 19:00 \nach 20:30~Uhr. Verwenden Sie für
+einige Minuten eine \ui{Schrittdauer} von 1\,s, um jeden Regelschritt zu
+sehen.
+
+\begin{fragen}
+  \item Beschreiben Sie das Verhalten der Faktoren und der
+    Kabelauslastung. Erklären Sie es aus den Schrittweiten ($-25$ /
+    $+5$~Prozentpunkte) und dem Abstand zwischen Grenze und
+    Freigabeschwelle.
+  \item Was gewinnen Sie mit einer Grenze von 80\,\%, was kostet sie?
+    Wann würde ein Betreiber eine Grenze unter 100\,\% wählen?
+\end{fragen}
+
+Entfernen Sie den Regler (\ui{Regler entfernen}) und platzieren Sie ihn
+neu, bevor Sie fortfahren -- das stellt die Voreinstellung der Grenze
+(100\,\%) \emph{und} der Freigabeschwelle wieder her.
+
+\aufgabe{Teil B}{Der rONT}{30}
+
+\subsection*{B1 -- Das Spannungsproblem}
+
+Betrachten Sie bei aktivem Regler noch einmal den Abend (18:00 \nach
+21:00~Uhr) und notieren Sie die niedrigste Spannung im Netz und die
+Spannung der Sammelschiene um 20:30~Uhr. Die Werte ohne jede Regelung
+kennen Sie aus Versuch~1.
+
+\subsection*{B2 -- Den rONT aktivieren}
+
+Rechtsklick auf den Transformator \nach \ui{rONT aktivieren
+(Stufensteller)}. Seine Sektion zeigt die \ui{Stufenstellung}, die
+Sammelschienenspannung, die er sieht (\ui{sieht Sammelschiene}), und das
+Band, das er hält. Lassen Sie 17:30 \nach 21:30~Uhr laufen, danach
+10:00 \nach 16:00~Uhr.
+
+\begin{messtabelle}{|L{7.6cm}|C|C|C|}
+\kopf{Regler + rONT, Sollwert 230\,V} & \kopf{12:30} & \kopf{15:00} &
+  \kopf{20:30} \\ \hline
+Stufenstellung & & & \\ \hline
+Spannung der Sammelschiene (V) & & & \\ \hline
+Niedrigste / höchste Spannung im Netz (V) & & & \\ \hline
+\end{messtabelle}
+
+\begin{fragen}
+  \item Wann schaltet der rONT, in welche Richtung, und was löst das
+    Schalten aus? Warum schaltet er mittags nicht?
+  \item Um wie viele Volt verschiebt eine Stufe die niedrigste Spannung
+    im Netz? Ändert der rONT die Spannungs\emph{differenz} zwischen
+    Sammelschiene und Strangende?
+\end{fragen}
+
+\subsection*{B3 -- Der Sollwert}
+
+Wiederholen Sie den Abend mit einem \ui{Sollwert} von \textbf{236\,V} und
+den Mittag/Nachmittag mit \textbf{224\,V}; lassen Sie anschließend mit
+jedem der beiden Sollwerte den jeweils \emph{anderen} Tagesabschnitt
+laufen.
+
+\begin{messtabelle}{|L{2.6cm}|C|C|C|}
+\kopf{Sollwert} & \kopf{Höchste Spannung 10:00--17:00 (V)} &
+  \kopf{Niedrigste Spannung 18:00--21:00 (V)} &
+  \kopf{Verwendete Stufenstellungen} \\ \hline
+230\,V & & & \\ \hline
+236\,V & & & \\ \hline
+224\,V & & & \\ \hline
+\end{messtabelle}
+
+\begin{fragen}
+  \item Welcher Sollwert ist abends am besten, welcher mittags? Gibt es
+    einen einzigen festen Sollwert, der für den ganzen Tag gut ist?
+  \item Der rONT verwendet nur die Spannung der Sammelschiene. In diesem
+    Netz ist jeder Knoten gemessen. Schlagen Sie ein besseres Regelgesetz
+    vor, das diese Information nutzt.
+  \item \emph{Optional (REST-API).} Das Band des rONT lässt sich nur über
+    die API ändern (die \el{id} liefert \el{GET /ronts}):
+\begin{lstlisting}
+POST http://localhost:8000/ront/<id>/config?deadband=0.005
+\end{lstlisting}
+    Lassen Sie 10:00 \nach 11:00~Uhr laufen und beobachten Sie die
+    Stufenstellung. Erklären Sie, was Sie sehen, und leiten Sie eine
+    Regel für das kleinste sinnvolle Band ab. Stellen Sie das Band danach
+    wieder auf \el{0.015}.
+\end{fragen}
+
+\aufgabe{Teil C}{Der automatisierte Tag}{25}
+
+\subsection*{C1 -- Vergleich}
+
+Regler (Grenze 100\,\%) und rONT (230\,V) sind aktiv. Lassen Sie den
+gesamten klaren Tag noch einmal laufen und füllen Sie die letzte Spalte
+aus; die übrigen Spalten entnehmen Sie den Versuchen~1 und~2.
+
+\begin{messtabelle}{|L{5.6cm}|C|C|C|}
+\kopf{Klarer Tag, 10:00--22:00~Uhr} & \kopf{Ungeregelt (Versuch~1)} &
+  \kopf{Von Hand (Versuch~2)} & \kopf{Automatisch} \\ \hline
+Höchste Kabelauslastung (\%) & & & \\ \hline
+Zeiträume mit einem Kabel über 100\,\% & & & \\ \hline
+Niedrigste Spannung (V) & & & \\ \hline
+Höchste Spannung (V) & & & \\ \hline
+Anzahl der Eingriffe durch einen Menschen & & & \\ \hline
+\end{messtabelle}
+
+\subsection*{C2 -- Wechselnde Bewölkung}
+
+Stellen Sie den Regler \ui{Tag} auf \el{2026-05-06} und lassen Sie
+10:00 \nach 15:00~Uhr mit dem Netzregler laufen.
+
+\begin{fragen}
+  \item Wie kommt der Regler mit den schnellen Änderungen zurecht?
+    Vergleichen Sie die wahre höchste Auslastung mit den ungeregelten
+    Werten aus Versuch~2.
+  \item \emph{Optional.} Schalten Sie alle Messgeräte auf \ui{TAF7} und
+    wiederholen Sie den Lauf. Was geschieht mit dem Regler, und warum?
+    Schalten Sie danach zurück auf \ui{TAF9/10/14}.
+\end{fragen}
+
+\subsection*{C3 -- Bewertung}
+
+\begin{fragen}
+  \item Listen Sie alles auf, was der automatisierte Betrieb dieses
+    einen Netzes benötigt (Messung, Kommunikation, Berechnung,
+    Stellglieder, Rechtsgrundlage).
+  \item Der Regler hält die Kabel durch Abregeln innerhalb ihrer
+    Grenzen. Nennen Sie zwei Alternativen, die das Abregeln vermeiden
+    würden, und geben Sie für jede an, was sie kosten würde.
+  \item Wo liegen die Grenzen dieses Modells? Nennen Sie mindestens zwei
+    Effekte eines realen Niederspannungsnetzes, die die Simulation nicht
+    abbildet.
+\end{fragen}
+
+\section{Abgabe}
+
+Alle ausgefüllten Tabellen und die Antworten auf die Fragen 1--11, 13 und
+15--17.
+
+\end{document}

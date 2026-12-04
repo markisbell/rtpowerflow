@@ -1,0 +1,410 @@
+{
+  "version": 1,
+  "created": "2026-11-11T12:00:00",
+  "name": "Lab 3 - Automatic control and rONT",
+  "description": "Suburban grid 265991 on a clear May day: 22 rooftop PV systems (12 kWp each; 17 of them in the new estate behind cable L12, 5 on the second feeder), six 22 kW chargers near the station charging 10:30-14:30, and 15 home wallboxes (11 kW) starting between 17:00 and 18:30. Full rollout: every node carries a smart-meter gateway with 1-min TAF 9/10/14 data, plus the station meter. Add the grid controller and the rONT and let the grid run by itself. Starts at 10:00.",
+  "grid_id": "lv_suburban_1864_265991",
+  "loadgen": {
+    "archetypes": [
+      "CHR01",
+      "CHR03",
+      "CHR05",
+      "CHR07",
+      "CHR16",
+      "CHR30",
+      "CHR22",
+      "CHR52"
+    ],
+    "mode": "round_robin",
+    "seed": 0,
+    "scale": 1.0,
+    "power_factor": 0.95,
+    "jitter_minutes": 0,
+    "ev_penetration": 0.0,
+    "ev_charger_kw": 11.0,
+    "ev_daily_kwh": 8.0,
+    "pv_penetration": 1.0,
+    "pv_kwp": 12.0
+  },
+  "der_ops": [
+    {
+      "op": "add_pv",
+      "bus": 25,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 26,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 27,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 28,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 29,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 30,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 31,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 32,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 33,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 34,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 35,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 36,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 37,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 38,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 40,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 51,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 52,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 55,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 56,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 57,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 59,
+      "kwp": 12.0
+    },
+    {
+      "op": "add_pv",
+      "bus": 60,
+      "kwp": 12.0
+    },
+    {
+      "op": "remove_pv",
+      "bus": 2
+    },
+    {
+      "op": "remove_pv",
+      "bus": 4
+    },
+    {
+      "op": "remove_pv",
+      "bus": 7
+    },
+    {
+      "op": "remove_pv",
+      "bus": 8
+    },
+    {
+      "op": "remove_pv",
+      "bus": 12
+    },
+    {
+      "op": "remove_pv",
+      "bus": 16
+    },
+    {
+      "op": "remove_pv",
+      "bus": 17
+    },
+    {
+      "op": "remove_pv",
+      "bus": 18
+    },
+    {
+      "op": "remove_pv",
+      "bus": 19
+    },
+    {
+      "op": "remove_pv",
+      "bus": 20
+    },
+    {
+      "op": "remove_pv",
+      "bus": 22
+    },
+    {
+      "op": "add_ev",
+      "bus": 22,
+      "kw": 22.0,
+      "start_min": 630,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 19,
+      "kw": 22.0,
+      "start_min": 636,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 20,
+      "kw": 22.0,
+      "start_min": 642,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 17,
+      "kw": 22.0,
+      "start_min": 648,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 16,
+      "kw": 22.0,
+      "start_min": 654,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 18,
+      "kw": 22.0,
+      "start_min": 660,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 25,
+      "kw": 11.0,
+      "start_min": 1020,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 26,
+      "kw": 11.0,
+      "start_min": 1028,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 27,
+      "kw": 11.0,
+      "start_min": 1036,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 28,
+      "kw": 11.0,
+      "start_min": 1044,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 29,
+      "kw": 11.0,
+      "start_min": 1052,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 30,
+      "kw": 11.0,
+      "start_min": 1060,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 31,
+      "kw": 11.0,
+      "start_min": 1068,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 32,
+      "kw": 11.0,
+      "start_min": 1076,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 33,
+      "kw": 11.0,
+      "start_min": 1084,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 34,
+      "kw": 11.0,
+      "start_min": 1092,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 35,
+      "kw": 11.0,
+      "start_min": 1100,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 36,
+      "kw": 11.0,
+      "start_min": 1108,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 55,
+      "kw": 11.0,
+      "start_min": 1050,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 57,
+      "kw": 11.0,
+      "start_min": 1080,
+      "dur_min": 240
+    },
+    {
+      "op": "add_ev",
+      "bus": 60,
+      "kw": 11.0,
+      "start_min": 1110,
+      "dur_min": 240
+    }
+  ],
+  "batteries": [],
+  "controllers": [],
+  "ronts": [],
+  "measurements": {
+    "node_buses": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61
+    ],
+    "trafo_idxs": [
+      0
+    ],
+    "mode": "full"
+  },
+  "engine": {
+    "day": 0,
+    "step": 600,
+    "interval_seconds": 0.2
+  }
+}
