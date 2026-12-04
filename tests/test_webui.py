@@ -19,7 +19,7 @@ from fastapi import FastAPI, WebSocket
 from fastapi.testclient import TestClient
 
 from netzsim import desktop
-from netzsim.api import core
+from netzsim.api import NO_TELEMETRY, core
 from netzsim.api.webui import attach_ui
 
 INDEX = '<!doctype html><html><body><div id="root"></div></body></html>'
@@ -34,7 +34,7 @@ def client(tmp_path):
     (dist / "favicon.svg").write_text("<svg/>", encoding="utf-8")
     (tmp_path / "secret.txt").write_text("outside the dist folder", encoding="utf-8")
 
-    app = FastAPI()
+    app = FastAPI(telemetry=NO_TELEMETRY)
     app.include_router(core.router)
 
     @app.websocket("/echo")
@@ -76,7 +76,7 @@ def test_web_mime_types_do_not_depend_on_the_machine(tmp_path):
     try:
         for ext in saved:                      # a PC with a spoiled registry
             mimetypes.add_type("text/plain", ext)
-        app = FastAPI()
+        app = FastAPI(telemetry=NO_TELEMETRY)
         attach_ui(app, dist)
         with TestClient(app) as c:             # the middleware is built here
             assert c.get("/assets/app.js").headers["content-type"].startswith("text/javascript")

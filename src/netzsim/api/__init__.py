@@ -75,7 +75,16 @@ async def lifespan(app: FastAPI):
     await asyncio.to_thread(runtime.recorder.stop)
 
 
-app = FastAPI(title="netzsim", version=API_VERSION, lifespan=lifespan)
+# FastAPI ships its own OpenTelemetry instrumentation (spans, metrics, logs per
+# request). netzsim exports no telemetry, so it is switched off explicitly
+# instead of relying on FastAPI noticing that nothing is configured: with
+# opentelemetry-api 1.46.0 (2026-12-04) that detection misfired and EVERY
+# request died in the telemetry wrapper (fastapi 0.165.1, TypeError in
+# get_logger). Older FastAPI versions ignore the unknown keyword.
+NO_TELEMETRY = {"tracing": False, "metrics": False, "logs": False}
+
+app = FastAPI(title="netzsim", version=API_VERSION, lifespan=lifespan,
+              telemetry=NO_TELEMETRY)
 
 _origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
 app.add_middleware(
