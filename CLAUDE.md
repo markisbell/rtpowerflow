@@ -465,6 +465,11 @@ depend on each other:
 - **Payload layout mirrors the repo** (`src\netzsim`, `ui\dist`, `data`,
   `docs`), so `/manual` (`parents[3]/docs`) and every relative default work
   unchanged. `data\` = `git ls-files data` — never local recordings/own grids.
+  Consequence: an untracked scenario or grid is NOT shipped (v0.1.0 went out
+  without the three `lab-*.json` recipes for exactly that reason; 0.1.1
+  carries them). `build.ps1` now lists untracked files under `data\` as a
+  NOTE, and the smoke test checks that `/scenarios` serves the reference
+  set plus the three lab exercises (18 checks).
 - **Inno Setup** (`netzsim.iss`, works with 6.3+ and 7; keep it ASCII):
   per-user (`PrivilegesRequired=lowest`, `{localappdata}\Programs\netzsim`)
   so `data\` stays writable; `[InstallDelete]` wipes `python`/`src`/`ui` on
@@ -730,6 +735,16 @@ eyeballed in the browser.
 
 ## 11. Conventions & gotchas
 
+- **FastAPI's native telemetry is OFF on purpose** (`api.NO_TELEMETRY`,
+  2026-12-04): FastAPI (seen in 0.162-0.165) wraps every request in its own
+  OpenTelemetry instrumentation and decides by itself whether a provider is
+  configured. With `opentelemetry-api` 1.46.0 (released that day) the
+  detection misfired and every request raised `TypeError: get_logger()` —
+  a freshly built installer was dead on arrival while the week-old dev venv
+  was fine. netzsim exports no telemetry, so the app passes
+  `telemetry=NO_TELEMETRY`; test apps built with a bare `FastAPI()` must do
+  the same. Dependencies are unpinned ranges: the installer smoke test and
+  CI (always latest versions) are the tripwire for upstream drift.
 - **src layout**: package is under `src/netzsim`; run with `PYTHONPATH=src` or
   `pip install -e .`. Tests set `pythonpath=["src"]` via `pyproject.toml`.
 - **Bus index == position in `grid_structure.buses`.** Don't reorder buses without
@@ -1090,7 +1105,11 @@ still show the pre-Variante-B menu ("Simulation") and need a refresh.
 ### Reference scenarios (the committed teaching set, 2026-07-06; #4 added 2026-07-08)
 
 `data/scenarios/` holds **four reference scenarios** (the earlier
-examples were removed on customer request); `data/grid_library.json` is
+examples were removed on customer request) plus, since 2026-12-04, the three
+**lab recipes** `lab-1…3` (English, one suburban grid and day, differing
+only in the installed meters — sheets under `docs/labs/`, German version
+`Laborversuche.pdf`; the supervisor's `instructor-notes.md` and `Lab.zip`
+are deliberately NOT in the public repo); `data/grid_library.json` is
 **trimmed to the grids they use** (`lv_rural_3150_300266`,
 `lv_suburban_1864_265991`, and since scenario 4: `mv_rural_3150` + its two
 other street-routed LV grids `lv_rural_3150_300668`/`_300575`) so the picker

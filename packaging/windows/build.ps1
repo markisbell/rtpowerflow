@@ -232,6 +232,13 @@ if ($tracked) {
         Copy-Item -LiteralPath (Join-Path $Root $rel) -Destination $dst
     }
     Info "data: $($tracked.Count) tracked files ($($all - $tracked.Count) picture(s) left out)"
+    # say so when something lies beside the committed dataset: a new scenario or
+    # grid that was never "git add"-ed would otherwise be missing without a word
+    $loose = @(& git -C $Root ls-files --others --exclude-standard -- data); Check 'git ls-files --others'
+    if ($loose.Count) {
+        Write-Host "    NOTE: $($loose.Count) untracked file(s) under data\ are NOT in the installer (commit them to ship them):" -ForegroundColor Yellow
+        $loose | Select-Object -First 10 | ForEach-Object { Write-Host "      $_" -ForegroundColor Yellow }
+    }
 } else {
     Robo (Join-Path $Root 'data') (Join-Path $Stage 'data') `
         @('/XD', 'user_grids', 'recordings', '/XF', '*.jpg', '*.jpeg', '*.png', '*.gif', '*.webp', '*.bmp', '*.tif', '*.tiff')

@@ -194,6 +194,11 @@ try {
     $lib = @($grids | Where-Object { $_.source -eq 'library' -and $_.voltage -eq 'LV' } | Sort-Object nodes)
     $ref = @($grids | Where-Object { $_.source -eq 'reference' })
     Expect ($lib.Count -ge 1 -and $ref.Count -ge 1) 'grid catalog' "$(@($grids).Count) grids ($($lib.Count) library LV, $($ref.Count) reference feeders)"
+    # the teaching material is part of the dataset: the reference scenarios and
+    # the three lab exercises (an untracked recipe would silently stay behind)
+    $scen = @((Get-Json (Invoke-Http GET '/api/scenarios')).scenarios | ForEach-Object { $_.id })
+    $labs = @($scen | Where-Object { $_ -like 'lab-*' })
+    Expect ($scen.Count -gt $labs.Count -and $labs.Count -ge 3) 'scenarios' "$($scen.Count) scenarios ($($labs.Count) lab exercises)"
     $r = Invoke-Http GET '/api/manual'
     Expect ($r.Status -eq 200 -and $r.Bytes.Length -gt 1MB -and $r.ContentType -like '*pdf*') 'user manual (PDF)' ("{0:N1} MB" -f ($r.Bytes.Length / 1MB))
     $arch = Get-Json (Invoke-Http GET '/api/loadgen/archetypes')
